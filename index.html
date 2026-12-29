@@ -1,0 +1,155 @@
+<title>Founder Flounder</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="Home page for Founder Flounder, a browser game. It is a luck fishing game: cast a line, earn coins, buy upgrades and collect rare fish. It runs solo here and supports multiplayer when self-hosted, in a bright underwater style.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chewy&family=Nunito:wght@400;700;800&display=swap">
+<style>
+/* Layout: centred sea scene hero, then the game screen, then a short status note */
+:root{--deep:#06364a;--sea:#0b6e83;--foam:#eafcff;--sand:#f2cd7e;--coral:#ff6b57;--ink:#06232f;
+--display:"Chewy",system-ui,sans-serif;--body:"Nunito",system-ui,sans-serif;color-scheme:dark}
+body{background:var(--deep);color:var(--foam);font:400 17px/1.55 var(--body)}
+.wrap{max-width:760px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header{background:linear-gradient(var(--sea),var(--deep));text-align:center;padding-block:40px 32px}
+h1{font:400 clamp(3rem,13vw,6rem)/.95 var(--display);margin:0;color:var(--sand);text-shadow:0 5px 0 var(--ink);text-wrap:balance}
+.fish{width:min(300px,75%);margin:20px auto;display:block;animation:swim 4s ease-in-out infinite}
+@keyframes swim{50%{transform:translateY(-12px) rotate(-3deg)}}
+.btn{font:400 1.8rem var(--display);background:var(--coral);color:var(--ink);border:0;border-radius:999px;padding:10px 52px;box-shadow:0 6px 0 var(--ink);cursor:pointer}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 var(--ink)}
+.btn:focus-visible{outline:3px solid var(--foam);outline-offset:4px}
+main{padding-block:32px 48px}
+h2{font:400 2rem var(--display);margin:0 0 12px}
+#screen{background:var(--ink);border:6px solid var(--sand);border-radius:18px;box-sizing:border-box;padding:16px;scroll-margin-top:24px;display:grid;grid-template-columns:minmax(0,1fr);gap:16px}
+#screen>*,.cols>*{min-width:0}
+#screen:focus{outline:3px solid var(--coral)}
+h3{font:400 1.4rem var(--display);color:var(--sand);margin:0 0 6px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}
+input,select,.small{font:700 1rem var(--body);border-radius:10px;border:2px solid var(--sea);background:var(--deep);color:var(--foam);padding:8px 12px;min-width:0}
+.small{cursor:pointer}.small:disabled,.btn:disabled{opacity:.5;cursor:default}
+#water{background:linear-gradient(#0b6e83,#06364a);border-radius:12px;text-align:center;padding:24px 12px;min-height:150px;box-sizing:border-box;display:flex;flex-direction:column;gap:14px;justify-content:center;align-items:center}
+#result{font:400 1.6rem var(--display);min-height:2.4em}
+ul{list-style:none;padding:0;margin:0}li{padding:4px 0;overflow-wrap:anywhere}
+#screen.full{position:fixed;inset:0;z-index:20;overflow:auto;border:0;border-radius:0;align-content:start;grid-auto-rows:max-content;padding:max(12px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.full>*{width:100%;max-width:900px;margin-inline:auto}
+#pic svg{width:min(240px,70vw);height:auto;aspect-ratio:3/2;display:block}
+.full>*{box-sizing:border-box}
+#dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}
+#dex li{background:var(--sea);border-radius:10px;text-align:center;font-size:.85rem;padding:6px}
+#dex svg{width:100%;display:block}#dex .unknown svg{filter:brightness(0);opacity:.35}
+.wide{grid-column:1/-1}
+#water{position:relative;overflow:hidden}
+#water>:not(.fx){position:relative;z-index:1}
+.fx{position:absolute;pointer-events:none;left:50%;top:40%}
+.flash{inset:0;left:0;top:0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:16px}
+@media(prefers-reduced-motion:reduce){.fish{animation:none}}
+</style>
+<header><div class="wrap">
+<h1>Founder Flounder</h1>
+<svg class="fish" viewBox="0 0 300 180" role="img" aria-label="A cartoon flounder">
+<path d="M225 90 L292 45 Q275 90 292 135 Z" fill="#c99a55" stroke="#06232f" stroke-width="5" stroke-linejoin="round"/>
+<path d="M20 90 Q120 -25 235 90 Q120 205 20 90 Z" fill="#f2cd7e" stroke="#06232f" stroke-width="5"/>
+<g fill="#c99a55"><circle cx="140" cy="60" r="11"/><circle cx="175" cy="105" r="15"/><circle cx="125" cy="130" r="8"/><circle cx="198" cy="75" r="7"/></g>
+<g fill="#fff" stroke="#06232f" stroke-width="4"><circle cx="68" cy="65" r="17"/><circle cx="102" cy="56" r="14"/></g>
+<g fill="#06232f"><circle cx="63" cy="66" r="7"/><circle cx="97" cy="57" r="6"/></g>
+<path d="M45 105 Q67 122 88 103" fill="none" stroke="#06232f" stroke-width="5" stroke-linecap="round"/>
+</svg>
+<button class="btn" id="play">Play</button>
+</div></header>
+<main class="wrap">
+<h2>Go fishing</h2>
+<div id="screen" tabindex="-1">
+<button type="button" class="small" id="exit" hidden>Exit full screen</button>
+<div id="status" role="status">Loading…</div>
+<form id="join" class="row" hidden><input id="name" maxlength="16" placeholder="Your name" aria-label="Your name"><select id="server" aria-label="Server"></select><button class="small">Join server</button></form>
+<div class="row"><strong id="coins">0 coins</strong><span id="luck"></span></div>
+<div id="water"><div id="pic"></div><div id="result" aria-live="polite">Cast your line!</div><button class="btn" id="cast" disabled>Cast</button></div>
+<div class="cols">
+<section><h3>Upgrades</h3><ul id="shop"></ul></section>
+<section class="wide"><h3>Fish collection</h3><ul id="dex"></ul></section>
+<section id="online" hidden><h3>On this server</h3><ul id="players"></ul><h3>Big catches</h3><ul id="news"></ul></section>
+</div></div>
+</main>
+<script src="game.js"></script>
+<script src="fish.js"></script>
+<script>
+const G=Game,$=id=>document.getElementById(id);
+let me=G.fresh(),multi=false,joined=false,busy=false,token='',source;
+const el=(tag,text,color)=>{const e=document.createElement(tag);e.textContent=text;if(color)e.style.color=color;return e};
+const store={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+function draw(){
+  $('coins').textContent=me.coins.toLocaleString()+' coins';
+  const w=G.weights(me),total=w.reduce((a,b)=>a+b);
+  $('luck').textContent='Epic or better: '+(w.slice(3).reduce((a,b)=>a+b)/total*100).toFixed(1)+'%';
+  $('cast').disabled=busy||(multi&&!joined);
+  $('shop').replaceChildren(...Object.entries(G.UPGRADES).map(([k,u])=>{
+    const li=el('li',''),b=el('button',me[k]>=u.max?'Maxed':G.cost(me,k).toLocaleString()+' coins');
+    b.className='small';b.disabled=me[k]>=u.max||me.coins<G.cost(me,k)||(multi&&!joined);b.onclick=()=>purchase(k);
+    li.className='row';li.append(el('span',u.name+' (level '+me[k]+'). '+u.help),b);return li}));
+  $('dex').replaceChildren(...G.FISH.map(f=>{const n=me.caught[f[0]],r=G.RARITY[f[1]];
+    const li=el('li','');li.innerHTML=fishArt(f[0]);if(!n){li.className='unknown';li.firstChild.setAttribute('aria-label','Not caught yet')}li.append(el('div',n?f[0]+' × '+n:'???'),el('div',r[0],r[3]));return li}));
+}
+function celebrate(tier,color){
+  const water=$('water');water.querySelectorAll('.fx').forEach(e=>e.remove());
+  if(tier<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const fx=(css,frames,ms,delay=0,cls='fx')=>{const e=document.createElement('div');e.className=cls;e.style.cssText=css;water.append(e);
+    e.animate(frames,{duration:ms,delay,easing:'ease-out',fill:'both'}).onfinish=()=>e.remove()};
+  $('pic').animate([{transform:'scale(.1) rotate(-'+tier*120+'deg)'},{transform:'scale(1.35)',offset:.7},{transform:'none'}],{duration:500+tier*120,easing:'ease-out'});
+  fx('background:'+color,[{opacity:.7},{opacity:0}],600,0,'fx flash');
+  for(let i=0;i<tier*14;i++){
+    const a=Math.random()*6.28,d=80+Math.random()*(60+tier*25),size=5+Math.random()*tier*2;
+    fx(`width:${size}px;height:${size}px;border-radius:50%;background:${tier===7?`hsl(${i*37%360} 100% 70%)`:color}`,
+      [{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*d}px,${Math.sin(a)*d}px) scale(.2)`,opacity:0}],900+Math.random()*700,i%3*90);
+  }
+  if(tier>=4)for(let i=0;i<tier-2;i++)fx(`width:80px;height:80px;margin:-40px;border-radius:50%;border:5px solid ${color}`,
+    [{transform:'scale(.2)',opacity:1},{transform:'scale(6)',opacity:0}],1100,i*220);
+  if(tier>=5)water.animate([0,-9,8,-6,5,-3,0].map(x=>({transform:`translateX(${x}px)`})),{duration:600});
+  if(tier===7)water.animate([{filter:'hue-rotate(0deg)'},{filter:'hue-rotate(360deg)'}],{duration:1200,iterations:2});
+}
+function showCatch(c){
+  busy=false;const r=G.RARITY[c.tier];$('pic').innerHTML=fishArt(c.fish);
+  $('result').textContent=r[0]+'! '+c.fish+' (+'+c.coins.toLocaleString()+' coins)';$('result').style.color=r[3];draw();celebrate(c.tier,r[3]);
+}
+const waiting=()=>{busy=true;$('water').querySelectorAll('.fx').forEach(e=>e.remove());$('pic').replaceChildren();$('result').style.color='';$('result').textContent='Waiting for a bite…';draw()};
+const post=body=>fetch('action',{method:'POST',body:JSON.stringify({token,...body})}).then(r=>r.json()).catch(()=>({ok:false}));
+const save=()=>store.set('ff-save',JSON.stringify(me));
+$('cast').onclick=async()=>{
+  if(busy)return;waiting();
+  if(multi){const r=await post({type:'cast'});if(!r.ok){busy=false;$('result').textContent='That cast failed. Try again.';draw()}}
+  else setTimeout(()=>{const c=G.land(me,G.roll(me));save();showCatch(c)},G.biteMs(me));
+};
+function purchase(k){if(multi)post({type:'buy',key:k});else if(G.buy(me,k)){save();draw()}}
+$('join').onsubmit=e=>{
+  e.preventDefault();source?.close();joined=false;busy=false;$('news').replaceChildren();draw();
+  const server=$('server').value;store.set('ff-name',$('name').value);
+  source=new EventSource('events?'+new URLSearchParams({token,server,name:$('name').value}));
+  source.onmessage=ev=>{const m=JSON.parse(ev.data);
+    if(m.type==='me'){me=m.me;joined=true;$('status').textContent='Online in '+server;draw()}
+    if(m.type==='catch')showCatch(m);
+    if(m.type==='players')$('players').replaceChildren(...m.players.map(p=>el('li',p.name+': '+p.coins.toLocaleString())));
+    if(m.type==='news'){$('news').prepend(el('li',m.name+' caught a '+m.fish+'!',G.RARITY[m.tier][3]));while($('news').children.length>6)$('news').lastChild.remove()}
+    if(m.type==='full'){source.close();$('status').textContent=server+' is full. Pick another server.'}
+  };
+  source.onerror=()=>{joined=false;busy=false;$('status').textContent='Connection lost. Reconnecting…';draw()};
+};
+(async()=>{
+  try{
+    const info=await (await fetch('api/info')).json();
+    if(!info.multiplayer)throw 0;
+    multi=true;
+    token=store.get('ff-token')||Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');
+    store.set('ff-token',token);
+    $('server').replaceChildren(...info.servers.map(s=>{const o=el('option',s.name+' ('+s.online+' online)');o.value=s.name;return o}));
+    $('name').value=store.get('ff-name')||'';
+    $('join').hidden=$('online').hidden=false;$('status').textContent='Enter a name and pick a server.';
+  }catch{
+    try{me=Object.assign(G.fresh(),JSON.parse(store.get('ff-save')||'{}'))}catch{}
+    $('status').textContent='Solo mode. Multiplayer needs the Founder Flounder server running.';
+  }
+  draw();
+})();
+const full=on=>{$('screen').classList.toggle('full',on);$('exit').hidden=!on;document.body.style.overflow=on?'hidden':''};
+$('play').onclick=()=>{const s=$('screen');full(true);s.requestFullscreen?.()?.catch(()=>{});s.focus({preventScroll:true})};
+const leave=()=>{full(false);if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})};
+$('exit').onclick=leave;
+addEventListener('keydown',e=>{if(e.key==='Escape')leave()});
+addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement)full(false)});
+</script>
