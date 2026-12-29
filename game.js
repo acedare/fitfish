@@ -7,13 +7,20 @@
     ['Mythic', 2, 1, '#ff6b57'], ['Secret', 0.5, 1, '#ff8ae2']];
   const FISH = [
     ['Sardine', 0, 4], ['Old Boot', 0, 1], ['Mullet', 0, 6], ['Anchovy', 0, 3], ['Tin Can', 0, 2],
+    ['Herring', 0, 4], ['Goby', 0, 3], ['Pilchard', 0, 5], ['Seaweed', 0, 1], ['Old Tyre', 0, 2], ['Flathead', 0, 7],
     ['Snapper', 1, 14], ['Whiting', 1, 12], ['Salmon', 1, 18], ['Crab', 1, 20],
+    ['Bream', 1, 15], ['Tailor', 1, 13], ['Trevally', 1, 22], ['Starfish', 1, 16], ['Prawn', 1, 19], ['Catfish', 1, 17],
     ['Clownfish', 2, 40], ['Pufferfish', 2, 55], ['Seahorse', 2, 65],
+    ['Angelfish', 2, 45], ['Blue Tang', 2, 60], ['Jellyfish', 2, 50], ['Sea Turtle', 2, 75], ['Lionfish', 2, 70], ['Squid', 2, 48],
     ['Swordfish', 3, 160], ['Manta Ray', 3, 200], ['Anglerfish', 3, 240],
+    ['Barramundi', 3, 170], ['Moray Eel', 3, 190], ['Lobster', 3, 230], ['Tuna', 3, 210], ['Octopus', 3, 250],
     ['Golden Marlin', 4, 750], ['Ghost Shark', 4, 900],
+    ['Hammerhead', 4, 800], ['Great White', 4, 1000], ['Sunfish', 4, 850], ['Narwhal', 4, 950],
     ['Coelacanth', 5, 1800], ['Armoured Fish', 5, 2200],
+    ['Megalodon', 5, 2500], ['Oarfish', 5, 2000], ['Fossil Fish', 5, 1900], ['Sea Dragon', 5, 2400],
     ['Kraken Pup', 6, 4000], ['Rainbow Koi', 6, 4500],
-    ['Founder Flounder', 7, 15000]];
+    ['Lava Eel', 6, 4200], ['Crystal Fish', 6, 4800], ['Moonfish', 6, 4600], ['Phantom Ray', 6, 5000],
+    ['Founder Flounder', 7, 15000], ['Golden Kraken', 7, 18000], ['Galaxy Whale', 7, 25000], ['Neptune Carp', 7, 20000]];
   const UPGRADES = {
     rod: { name: 'Faster rod', help: 'Shorter wait for a bite', base: 50, max: 8 },
     bait: { name: 'Lucky bait', help: 'Better odds of rare fish', base: 80, max: 10 },

@@ -34,6 +34,8 @@ ul{list-style:none;padding:0;margin:0}li{padding:4px 0;overflow-wrap:anywhere}
 #dex{display:grid;grid-template-columns:repeat(auto-fill,minmax(95px,1fr));gap:8px}
 #dex li{background:var(--sea);border-radius:10px;text-align:center;font-size:.85rem;padding:6px}
 #dex svg{width:100%;display:block}#dex .unknown svg{filter:brightness(0);opacity:.35}
+#collection-heading{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 8px}
+#collection-count{color:var(--foam);font:700 .9rem var(--body)}
 .wide{grid-column:1/-1}
 #water{position:relative;overflow:hidden}
 #water>:not(.fx){position:relative;z-index:1}
@@ -64,7 +66,7 @@ ul{list-style:none;padding:0;margin:0}li{padding:4px 0;overflow-wrap:anywhere}
 <div id="water"><div id="pic"></div><div id="result" aria-live="polite">Cast your line!</div><button class="btn" id="cast" disabled>Cast</button></div>
 <div class="cols">
 <section><h3>Upgrades</h3><ul id="shop"></ul></section>
-<section class="wide"><h3>Fish collection</h3><ul id="dex"></ul></section>
+<section class="wide"><h3 id="collection-heading">Fish collection <span id="collection-count"></span></h3><ul id="dex"></ul></section>
 <section id="online" hidden><h3>On this server</h3><ul id="players"></ul><h3>Big catches</h3><ul id="news"></ul></section>
 </div></div>
 </main>
@@ -84,6 +86,8 @@ function draw(){
     const li=el('li',''),b=el('button',me[k]>=u.max?'Maxed':G.cost(me,k).toLocaleString()+' coins');
     b.className='small';b.disabled=me[k]>=u.max||me.coins<G.cost(me,k)||(multi&&!joined);b.onclick=()=>purchase(k);
     li.className='row';li.append(el('span',u.name+' (level '+me[k]+'). '+u.help),b);return li}));
+  const collected=G.FISH.filter(([name])=>me.caught[name]>0).length;
+  $('collection-count').textContent=collected+' of '+G.FISH.length+' caught';
   $('dex').replaceChildren(...G.FISH.map(f=>{const n=me.caught[f[0]],r=G.RARITY[f[1]];
     const li=el('li','');li.innerHTML=fishArt(f[0]);if(!n){li.className='unknown';li.firstChild.setAttribute('aria-label','Not caught yet')}li.append(el('div',n?f[0]+' × '+n:'???'),el('div',r[0],r[3]));return li}));
 }
